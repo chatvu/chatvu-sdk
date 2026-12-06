@@ -1,0 +1,37 @@
+plugins {
+  id 'com.android.library'
+  id 'maven-publish'
+}
+
+group = 'ai.topics'
+version = '0.1.0'
+
+android {
+  namespace 'ai.topics.chat'
+  compileSdk 36
+
+  defaultConfig {
+    minSdk 23
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_11
+    targetCompatibility JavaVersion.VERSION_11
+  }
+
+  publishing {
+    singleVariant('release') {
+      withSourcesJar()
+    }
+  }
+}
+
+publishing {
+  publications {
+    register('release', MavenPublication) {
+      artifactId = 'topics-chat'
+      afterEvaluate { from components.release }
+    }
+  }
+}

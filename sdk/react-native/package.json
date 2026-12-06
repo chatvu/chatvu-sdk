@@ -1,0 +1,39 @@
+{
+  "name": "@chatvu/react-native",
+  "version": "0.1.0",
+  "description": "ChatVu AI chat with native controls for React Native",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://chatvu.dev/docs/sdk/react-native",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chatvu/sdk.git",
+    "directory": "sdk/react-native"
+  },
+  "bugs": {
+    "url": "https://github.com/chatvu/sdk/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "src/index.tsx",
+  "react-native": "src/index.tsx",
+  "types": "src/index.tsx",
+  "files": [
+    "src",
+    "android/src",
+    "android/build.gradle",
+    "ios",
+    "vendor",
+    "TopicsChatNative.podspec",
+    "react-native.config.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepack": "node scripts/vendor-native.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18.2",
+    "react-native": ">=0.76 <1"
+  }
+}

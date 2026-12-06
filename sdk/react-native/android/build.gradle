@@ -1,0 +1,28 @@
+apply plugin: 'com.android.library'
+
+android {
+  namespace 'ai.topics.chat'
+  compileSdk rootProject.ext.has('compileSdkVersion') ? rootProject.ext.get('compileSdkVersion') : 36
+
+  defaultConfig {
+    minSdk 23
+    consumerProguardFiles '../vendor/android/consumer-rules.pro'
+  }
+
+  sourceSets {
+    main {
+      java.srcDir '../vendor/android/main/java'
+      res.srcDir '../vendor/android/main/res'
+      manifest.srcFile '../vendor/android/main/AndroidManifest.xml'
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_11
+    targetCompatibility JavaVersion.VERSION_11
+  }
+}
+
+dependencies {
+  implementation 'com.facebook.react:react-android'
+}

@@ -1,0 +1,21 @@
+ChatVu SDK Evaluation License
+
+Version 2026-12-05.1
+
+Limited right to evaluate
+
+During the Sandbox evaluation, the SDK publisher permits your organization to install and use the SDK and its supplied integration samples in its own test applications. The permission is nonexclusive and limited to evaluation with authorized members of your team. Sample code may be adapted for that testing.
+
+Commercial distribution, production deployments, resale and sublicensing require the permissions stated in the applicable commercial agreement or separate written license.
+
+Keys, changes and third-party material
+
+Keep server credentials outside SDK builds and test binaries. Keep applicable ownership and license notices when copying or adapting evaluation material. Respect platform distribution rules and the separate notices supplied with any third-party components.
+
+Do not redistribute the standalone SDK, impersonate its publisher, remove protective controls or represent the evaluation license as an open-source license. Rights granted separately by an applicable third-party license or mandatory law continue to apply.
+
+Ending evaluation
+
+The SDK and examples are supplied for evaluation. At the end of the evaluation, stop using the evaluation materials unless you have another applicable grant. Remove the SDK from builds you no longer have permission to distribute and revoke associated access as appropriate.
+
+https://chatvu.dev/legal/sdk-license
