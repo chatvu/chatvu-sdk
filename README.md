@@ -1,24 +1,48 @@
-# ChatVu SDK
+<p align="center">
+  <a href="https://chatvu.dev"><img src="docs/images/chatvu-mark.png" width="72" height="72" alt="ChatVu logo"></a>
+</p>
 
-Embed AI chat in your iOS, Android or React Native app. ChatVu provides conversation history, a native composer, and an app-specific set of tools. Use the workspace to configure chat, connect a model and view usage.
+<h1 align="center">ChatVu · Native AI Chat SDK</h1>
 
-[Create a workspace](https://chatvu.dev/register) · [Quickstart](https://chatvu.dev/docs/getting-started/quickstart) · [Screenshots](docs/screenshots.md) · [Release notes](https://github.com/chatvu/sdk/releases)
+<p align="center">
+  Add an AI chat tab to your iOS, Android or React Native app.
+</p>
 
-![ChatVu embedded in a Swift app on iOS](docs/images/integration-chat-full.webp)
+<p align="center">
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="https://chatvu.dev/docs">Documentation</a> ·
+  <a href="docs/screenshots.md">Screenshots</a> ·
+  <a href="https://github.com/chatvu/chatvu-sdk/releases">Releases</a>
+</p>
 
-## Get your app key
+<p align="center">
+  <a href="docs/screenshots.md"><img src="docs/images/chatvu-showcase.webp" alt="Trail Supply with Chat in its tab bar and a backpack recommendation in the native ChatVu view" width="1200"></a>
+</p>
 
-Sign in to [ChatVu](https://chatvu.dev/console), add an app in Sandbox mode, and copy its `tp_pk_…` key from **Quickstart**. The SDK uses `https://chatvu.dev` as the service URL. Sandbox replies let you check the integration before connecting a model.
+## Quickstart
 
-## Swift and Objective-C
+1. [Create a ChatVu workspace](https://chatvu.dev/register) and add a Sandbox application.
+2. Copy the publishable app key (`tp_pk_…`) from **Quickstart**. Sandbox returns sample replies, so you can test the integration before connecting a model.
+3. Install the SDK for your app's platform.
 
-In Xcode, choose **File → Add Package Dependencies**, enter `https://github.com/chatvu/sdk.git`, and add the `TopicsChat` product. Use release `0.1.0` or later. For CocoaPods, add the following line to your Podfile and run `pod install`.
+| Platform | Install |
+| --- | --- |
+| iOS 16+ | [Swift Package Manager or CocoaPods](#swift-and-objective-c) |
+| Android 6+ (API 23) | [Gradle library module](#android) |
+| React Native 0.76+ | [npm or release archive](#react-native) |
+
+### Swift and Objective-C
+
+In Xcode, choose **File → Add Package Dependencies**, enter `https://github.com/chatvu/chatvu-sdk.git`, and add the `TopicsChat` product.
+
+With CocoaPods, add this line to your app target and run `pod install`.
 
 ```ruby
-pod 'ChatVu', :git => 'https://github.com/chatvu/sdk.git', :tag => 'v0.1.0'
+pod 'ChatVu', :git => 'https://github.com/chatvu/chatvu-sdk.git', :tag => 'v0.1.0'
 ```
 
 ```swift
+import UIKit
 import TopicsChat
 
 let chat = ChatViewController(
@@ -29,17 +53,15 @@ chat.showConversations()
 present(chat, animated: true)
 ```
 
-Use iOS 16 or newer. Builds made with Xcode 26 or newer use system Liquid Glass controls on iOS 26 or newer. Both installation methods expose `TopicsChat`. [Swift guide](https://chatvu.dev/docs/sdk/swift) · [Objective-C guide](https://chatvu.dev/docs/sdk/objective-c) · [Xcode sample apps](examples/ios/)
+[Swift guide](https://chatvu.dev/docs/sdk/swift) · [Objective-C guide](https://chatvu.dev/docs/sdk/objective-c) · [Xcode examples](examples/ios/)
 
-## React Native
-
-Install the package from npm or use the versioned npm tarball attached to the GitHub Release.
+### React Native
 
 ```sh
-npm install @chatvu/react-native
-# On iOS, set the deployment target to iOS 16 or newer, then run:
-cd ios && pod install
+npm install @chatvu/react-native@0.1.0
 ```
+
+Use iOS 16+ or Android 7+. On iOS, set your app and Podfile deployment targets to iOS 16 or later and run `pod install` in the `ios` directory. Rebuild the app to load the native module.
 
 ```tsx
 import { ChatView } from '@chatvu/react-native';
@@ -47,16 +69,19 @@ import { ChatView } from '@chatvu/react-native';
 <ChatView baseURL="https://chatvu.dev" publishableKey={appKey} />;
 ```
 
-The package requires React Native 0.76 or newer and is autolinked on both platforms. Rebuild the app after installing. [React Native integration](https://chatvu.dev/docs/sdk/react-native) · [GitHub download](https://github.com/chatvu/sdk/releases/latest)
+[React Native guide](https://chatvu.dev/docs/sdk/react-native) · [Release archive](https://github.com/chatvu/chatvu-sdk/releases/latest)
 
-## Android
+### Android
 
-Add the tagged `sdk/android` directory as a Gradle library and open `ChatActivity` or embed `ChatView`. [Android guide](https://chatvu.dev/docs/sdk/android) · [Android Studio example](examples/android/)
+Follow the [Gradle setup](https://chatvu.dev/docs/sdk/android) to add `sdk/android` and open `ChatActivity` from your app. There is also a runnable [Android Studio example](examples/android/).
 
-## Signed-in users and upgrades
+## Run chat in your app
 
-For Live chat, have your backend issue a one-time identity token for the current host-app user. Pass that token and the publishable key to the SDK. Keep the ChatVu server key on your backend. [Identity guide](https://chatvu.dev/docs/chat/identity)
+- Open the conversation list, start a chat, or resume a conversation using its ID. [Conversation navigation](https://chatvu.dev/docs/chat/conversations)
+- Configure the tools each app offers, including reasoning, documents and photos. The native composer reflects those settings. [Chat features](https://chatvu.dev/docs/chat/features)
+- Connect a model for live replies and issue identity tokens from your backend for signed-in users. [Model setup](https://chatvu.dev/docs/getting-started/model-provider) · [Identity guide](https://chatvu.dev/docs/chat/identity)
+- See conversation counts, messages and replies by application. [Usage analytics](https://chatvu.dev/docs/operations/analytics)
 
-To receive releases, open **Watch → Custom → Releases** in this repository. Read the notes, update with your package manager and rebuild the host app. [Update guide](https://chatvu.dev/docs/reference/versions) · [Release feed](https://github.com/chatvu/sdk/releases.atom)
+Follow SDK releases via **Watch → Custom → Releases** or the [Atom feed](https://github.com/chatvu/chatvu-sdk/releases.atom). Installation and update steps are in the [version guide](https://chatvu.dev/docs/reference/versions).
 
 The [SDK Evaluation License](LICENSE) covers Sandbox testing. Commercial use is governed by a signed agreement.
