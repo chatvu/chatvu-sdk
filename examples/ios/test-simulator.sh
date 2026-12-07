@@ -7,6 +7,7 @@ export TOPICS_TEST_WORKSPACE_FIXTURE=${TOPICS_TEST_WORKSPACE_FIXTURE:-}
 export TOPICS_TEST_WORKSPACE_INTEGRATION=${TOPICS_TEST_WORKSPACE_INTEGRATION:-0}
 export TOPICS_TEST_SHOP_HERO=${TOPICS_TEST_SHOP_HERO:-0}
 export TOPICS_TEST_SHOP_SCENE=${TOPICS_TEST_SHOP_SCENE:-}
+export TOPICS_TEST_PRODUCT_RATING_AUTOMATIC=${TOPICS_TEST_PRODUCT_RATING_AUTOMATIC:-0}
 export TOPICS_TEST_USER_CONTEXT=${TOPICS_TEST_USER_CONTEXT:-0}
 set --
 if [[ -n "$TOPICS_TEST_WORKSPACE_FIXTURE" ]]; then
@@ -18,6 +19,10 @@ if [[ -n "$TOPICS_TEST_WORKSPACE_FIXTURE" ]]; then
   fi
   if [[ "$TOPICS_TEST_SHOP_HERO" == 1 ]]; then
     set -- "$@" -only-testing:ChatFlowUITests/ChatFlowTests/test22ShopHero
+  fi
+  if [[ "$TOPICS_TEST_PRODUCT_RATING_AUTOMATIC" == 1 ]]; then
+    set -- "$@" -only-testing:ChatFlowUITests/ChatFlowTests/test23SwiftAutomaticRating \
+      -only-testing:ChatFlowUITests/ChatFlowTests/test24ObjectiveCAutomaticRating
   fi
   if [[ "$#" == 0 ]]; then
     set -- -only-testing:ChatFlowUITests/ChatFlowTests/test20WorkspaceHero
@@ -67,8 +72,14 @@ if fixture_path:
     test_env = {
         'TOPICS_TEST_WORKSPACE_HERO': '1', 'TOPICS_TEST_WORKSPACE_IDENTITY': fixture['identity'],
         'TOPICS_TEST_WORKSPACE_INTEGRATION': os.environ['TOPICS_TEST_WORKSPACE_INTEGRATION'],
+        'TOPICS_TEST_PRODUCT_RATING_AUTOMATIC': os.environ['TOPICS_TEST_PRODUCT_RATING_AUTOMATIC'],
         'TOPICS_TEST_APP_KEY': fixture['appKey'], 'TOPICS_TEST_ORIGIN': fixture['origin'],
     }
+    if os.environ['TOPICS_TEST_WORKSPACE_INTEGRATION'] == '1':
+        test_env.update({
+            'TOPICS_TEST_SHOP_APP_KEY': fixture['shop']['appKey'],
+            'TOPICS_TEST_SHOP_INTEGRATION_IDENTITY': fixture['shop']['integrationIdentity'],
+        })
     if os.environ['TOPICS_TEST_SHOP_HERO'] == '1':
         test_env.update({
             'TOPICS_TEST_SHOP_HERO': '1', 'TOPICS_TEST_SHOP_APP_KEY': fixture['shop']['appKey'],
@@ -81,7 +92,7 @@ else:
 for target in targets:
     env = target.setdefault('EnvironmentVariables', {})
     env.update(test_env)
-    for name in ('TOPICS_TEST_CONVERSATION_ID', 'TOPICS_TEST_SWIFT_IDENTITY', 'TOPICS_TEST_OBJC_IDENTITY'):
+    for name in ('TOPICS_TEST_CONVERSATION_ID', 'TOPICS_TEST_SWIFT_IDENTITY', 'TOPICS_TEST_OBJC_IDENTITY', 'TOPICS_TEST_PRODUCT_RATING_CAPTURE'):
         if os.environ.get(name):
             env[name] = os.environ[name]
 output = source.with_name('TopicsChat-local.xctestrun')

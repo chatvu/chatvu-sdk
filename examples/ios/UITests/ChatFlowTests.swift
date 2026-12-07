@@ -95,12 +95,12 @@ final class ChatFlowTests: XCTestCase {
 
         let composer = app.textViews["topics.message"]
         XCTAssertTrue(composer.waitForExistence(timeout: 12))
+        XCTAssertFalse(app.buttons["topics.realtime"].exists, "Sandbox should hide the Real-time entry.")
         let more = app.buttons["topics.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 10), "Enabled app tools should make the plus menu visible.")
         more.tap()
         let reasoning = app.buttons["Reasoning"]
         XCTAssertTrue(reasoning.waitForExistence(timeout: 7))
-        XCTAssertFalse(app.buttons["Live voice"].exists, "A disabled tool should never appear.")
         if checkSnapshot {
             app.staticTexts["topics.title"].tap()
         } else {
@@ -342,9 +342,9 @@ final class ChatFlowTests: XCTestCase {
 
     func test21WorkspaceTabIntegration() throws {
         let env = ProcessInfo.processInfo.environment
-        try XCTSkipUnless(env["TOPICS_TEST_WORKSPACE_INTEGRATION"] == "1", "Use the local workspace integration fixture.")
+        try XCTSkipUnless(env["TOPICS_TEST_WORKSPACE_INTEGRATION"] == "1", "Use the local Trail Supply integration fixture.")
         continueAfterFailure = false
-        let rowTitles = ["Review project notes", "Send weekly update", "Pick a meeting time", "Launch checklist", "Team handbook"]
+        let storefrontLabels = ["Day hiking packs", "Daypack 18", "Trail Pack 24", "Recent order", "Order #1042", "Delivered"]
 
         func tab(_ title: String, in app: XCUIApplication) -> XCUIElement {
             app.tabBars.firstMatch.buttons.matching(NSPredicate(
@@ -353,26 +353,29 @@ final class ChatFlowTests: XCTestCase {
         }
 
         func home(_ app: XCUIApplication) -> [CGRect] {
-            XCTAssertTrue(app.navigationBars["Workspace"].waitForExistence(timeout: 12))
-            for title in ["Home", "Files", "Account"] { XCTAssertTrue(tab(title, in: app).exists) }
-            return rowTitles.map { title in
-                let label = app.tables.staticTexts[title].firstMatch
+            XCTAssertTrue(app.navigationBars["Trail Supply"].waitForExistence(timeout: 12))
+            for title in ["Home", "Orders", "Account"] { XCTAssertTrue(tab(title, in: app).exists) }
+            return storefrontLabels.map { title in
+                let label = app.staticTexts[title].firstMatch
                 XCTAssertTrue(label.exists)
                 return label.frame
             }
         }
 
-        let before = try launch(swiftId, configuration: ["TOPICS_DEMO_WORKSPACE_TABS": "before"])
+        let before = try launch(swiftId, configuration: [
+            "TOPICS_DEMO_WORKSPACE_TABS": "before", "TOPICS_DEMO_SHOP_TABS": "1",
+        ])
         let originalRows = home(before)
         XCTAssertFalse(tab("Chat", in: before).exists)
         capture("integration-before", in: before)
         before.terminate()
 
         let after = try launch(swiftId, configuration: [
-            "TOPICS_DEMO_WORKSPACE_TABS": "after",
-            "TOPICS_DEMO_IDENTITY_TOKEN": try XCTUnwrap(env["TOPICS_TEST_WORKSPACE_IDENTITY"]),
+            "TOPICS_DEMO_WORKSPACE_TABS": "after", "TOPICS_DEMO_SHOP_TABS": "1",
+            "TOPICS_DEMO_APP_KEY": try XCTUnwrap(env["TOPICS_TEST_SHOP_APP_KEY"]),
+            "TOPICS_DEMO_IDENTITY_TOKEN": try XCTUnwrap(env["TOPICS_TEST_SHOP_INTEGRATION_IDENTITY"]),
         ])
-        XCTAssertEqual(home(after), originalRows, "Adding Chat keeps the same Workspace home layout.")
+        XCTAssertEqual(home(after), originalRows, "Adding Chat keeps the same storefront layout.")
         let chat = tab("Chat", in: after)
         XCTAssertTrue(chat.exists && chat.isHittable)
         capture("integration-after", in: after)
@@ -380,21 +383,30 @@ final class ChatFlowTests: XCTestCase {
         chat.tap()
         let composer = after.textViews["topics.message"]
         XCTAssertTrue(composer.waitForExistence(timeout: 15))
-        let question = "Where are saved files?"
-        composer.tap()
-        composer.typeText(question)
-        after.buttons["topics.send"].tap()
-        let reply = answer(containing: "Open Files and look under Saved.", in: after)
-        XCTAssertTrue(reply.waitForExistence(timeout: 15))
+        let question = "Which pack suits a short hike?"
+        let followUp = "What if I stay out all day in the rain?"
+        let first = answer(containing: "Choose Daypack 18.", in: after)
+        let second = answer(containing: "Add the Pack Cover to keep your gear dry.", in: after)
         let tools = after.buttons["topics.more"]
-        expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: tools)
-        waitForExpectations(timeout: 8)
+        func send(_ text: String, reply: XCUIElement) {
+            composer.tap()
+            composer.typeText(text)
+            after.buttons["topics.send"].tap()
+            XCTAssertTrue(reply.waitForExistence(timeout: 15))
+            expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: tools)
+            waitForExpectations(timeout: 8)
+        }
+        send(question, reply: first)
+        send(followUp, reply: second)
 
         after.buttons["topics.navigation"].tap()
         let conversation = after.webViews.buttons.containing(NSPredicate(format: "label CONTAINS %@", question)).firstMatch
         XCTAssertTrue(conversation.waitForExistence(timeout: 10))
         conversation.tap()
-        XCTAssertTrue(reply.waitForExistence(timeout: 10))
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        XCTAssertTrue(second.waitForExistence(timeout: 10))
+        XCTAssertTrue(answer(containing: question, in: after).exists)
+        XCTAssertTrue(answer(containing: followUp, in: after).exists)
         XCTAssertFalse(after.tabBars.firstMatch.exists, "Chat is presented as its own screen.")
         XCTAssertTrue(composer.isHittable)
         XCTAssertFalse(after.webViews.staticTexts["Assistant"].firstMatch.exists)
@@ -466,31 +478,120 @@ final class ChatFlowTests: XCTestCase {
         let question = answer(containing: "How was your purchase?", in: app)
         let product = answer(containing: "Daypack 18", in: app)
         let purchase = answer(containing: "Purchased", in: app)
-        let elements = app.webViews.descendants(matching: .any)
-        let stars = (1...5).map { count in
-            elements.matching(NSPredicate(format: "label == %@", count == 1 ? "1 star" : "\(count) stars")).firstMatch
-        }
-        let submit = app.webViews.buttons["Submit rating"].firstMatch
+        let stars = (1...5).map { ratingStar($0, in: app) }
         XCTAssertTrue(question.waitForExistence(timeout: 20))
         XCTAssertTrue(app.textViews["topics.message"].exists)
         XCTAssertTrue(product.exists && purchase.exists)
         XCTAssertTrue(stars.allSatisfy(\.exists))
-        XCTAssertTrue(submit.exists)
-        XCTAssertFalse(submit.isEnabled)
+        XCTAssertFalse(app.webViews.buttons["Submit rating"].exists)
+        XCTAssertFalse(app.webViews.buttons["Skip"].exists)
 
+        stars[2].tap()
+        XCTAssertTrue(savedRating(3, in: app).waitForExistence(timeout: 10))
         stars[3].tap()
-        expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: submit)
-        waitForExpectations(timeout: 5)
-        let card = stars.reduce(question.frame.union(product.frame).union(purchase.frame).union(submit.frame)) {
+        let confirmation = savedRating(4, in: app)
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
+        let card = stars.reduce(question.frame.union(product.frame).union(purchase.frame).union(confirmation.frame)) {
             $0.union($1.frame)
         }
         captureBand("hero-shop-rating", in: app, around: card, padding: 14)
         capture("hero-shop-rating-source", in: app)
+    }
 
-        submit.tap()
-        let confirmation = answer(containing: "4 out of 5 stars", in: app)
-        XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
-        XCTAssertFalse(submit.exists)
+    func test23SwiftAutomaticRating() throws {
+        try exerciseAutomaticRating(bundleId: swiftId, tokenVariable: "TOPICS_TEST_SWIFT_IDENTITY", firstScore: 4, updatedScore: 5)
+    }
+
+    func test24ObjectiveCAutomaticRating() throws {
+        try exerciseAutomaticRating(bundleId: "ai.topics.b2b.demo.objc", tokenVariable: "TOPICS_TEST_OBJC_IDENTITY", firstScore: 2, updatedScore: 3)
+    }
+
+    private func exerciseAutomaticRating(bundleId: String, tokenVariable: String, firstScore: Int, updatedScore: Int) throws {
+        let env = ProcessInfo.processInfo.environment
+        try XCTSkipUnless(env["TOPICS_TEST_PRODUCT_RATING_AUTOMATIC"] == "1", "Use the local automatic rating fixture.")
+        continueAfterFailure = false
+        let app = try launch(bundleId, configuration: ["TOPICS_DEMO_IDENTITY_TOKEN": try XCTUnwrap(env[tokenVariable])])
+        let newChat = app.buttons["topics.new"]
+        let enabled = NSPredicate(format: "exists == true AND enabled == true")
+        expectation(for: enabled, evaluatedWith: newChat)
+        waitForExpectations(timeout: 20)
+        newChat.tap()
+
+        let composer = app.textViews["topics.message"]
+        XCTAssertTrue(composer.waitForExistence(timeout: 12))
+        let question = answer(containing: "How was your purchase?", in: app)
+        XCTAssertFalse(question.exists)
+        func send(_ text: String) {
+            composer.tap()
+            composer.typeText(text)
+            app.buttons["topics.send"].tap()
+        }
+        func reopen() {
+            app.buttons["topics.navigation"].tap()
+            let row = app.webViews.buttons.containing(NSPredicate(format: "label CONTAINS %@", prompt)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 12))
+            row.tap()
+            XCTAssertTrue(composer.waitForExistence(timeout: 12))
+        }
+
+        send(prompt)
+        let firstReply = answer(containing: "Leave Friday afternoon open for anything that slips.", in: app)
+        XCTAssertTrue(firstReply.waitForExistence(timeout: 15))
+        XCTAssertFalse(question.exists, "No rating card is shown after the first reply.")
+        reopen()
+        XCTAssertTrue(firstReply.waitForExistence(timeout: 10))
+        XCTAssertFalse(question.exists, "Reopening after the first reply should still show no offer.")
+
+        let followUp = "I used my Daypack 18 this week. Can I wash it?"
+        send(followUp)
+        XCTAssertTrue(question.waitForExistence(timeout: 20), "Show the offer in the open chat when the second reply completes.")
+        let product = app.webViews.staticTexts["Daypack 18"].firstMatch
+        XCTAssertTrue(product.exists)
+        XCTAssertFalse(app.webViews.staticTexts["Trail Pack 24"].firstMatch.exists)
+        reopen()
+        XCTAssertTrue(question.waitForExistence(timeout: 10))
+        XCTAssertTrue(product.exists)
+        XCTAssertFalse(answer(containing: "Purchased ", in: app).exists)
+        XCTAssertFalse(app.webViews.buttons["Submit rating"].exists)
+        XCTAssertFalse(app.webViews.buttons["Skip"].exists)
+
+        let initialReceipt = savedRating(firstScore, in: app)
+        let currentReceipt = savedRating(updatedScore, in: app)
+        XCTAssertFalse(initialReceipt.exists || currentReceipt.exists)
+        let recordCapture = bundleId == swiftId && env["TOPICS_TEST_PRODUCT_RATING_CAPTURE"] == "1"
+        let care = answer(containing: "Check the care label before washing.", in: app)
+        let first = ratingStar(firstScore, in: app)
+        XCTAssertTrue(first.exists)
+        if recordCapture {
+            XCTAssertTrue(care.waitForExistence(timeout: 10))
+            capture("ios-automatic-rating-offer", in: app)
+            captureBand("purchase-feedback-offer", in: app, around: care.frame.union(first.frame), padding: 14)
+        }
+        first.tap()
+        XCTAssertTrue(initialReceipt.waitForExistence(timeout: 10))
+        if recordCapture {
+            captureBand("purchase-feedback-stars", in: app, around: care.frame.union(initialReceipt.frame), padding: 14)
+        }
+
+        let update = ratingStar(updatedScore, in: app)
+        XCTAssertTrue(update.exists)
+        update.tap()
+        XCTAssertTrue(currentReceipt.waitForExistence(timeout: 10))
+
+        reopen()
+        XCTAssertTrue(answer(containing: followUp, in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(currentReceipt.waitForExistence(timeout: 10))
+        XCTAssertTrue(update.exists)
+        if recordCapture { capture("ios-automatic-rating-saved", in: app) }
+    }
+
+    private func ratingStar(_ score: Int, in app: XCUIApplication) -> XCUIElement {
+        let label = score == 1 ? "1 star" : "\(score) stars"
+        return app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
+    private func savedRating(_ score: Int, in app: XCUIApplication) -> XCUIElement {
+        answer(containing: "\(score) of 5 stars", in: app)
     }
 
     private func pickerAsset(_ kind: String, in app: XCUIApplication) -> XCUIElement {

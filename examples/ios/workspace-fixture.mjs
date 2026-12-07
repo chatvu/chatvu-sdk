@@ -7,6 +7,10 @@ import { application, register, request, server, service } from '../../tests/tes
 const output = process.argv[2];
 assert.ok(output, 'Pass a temporary path for the workspace chat test configuration.');
 
+const shopQuestion = 'Which pack suits a short hike?';
+const shopFirstReply = 'Choose Daypack 18. It holds water, snacks, and a light layer without extra bulk.';
+const shopFollowUp = 'What if I stay out all day in the rain?';
+const shopSecondReply = 'Take Trail Pack 24 for lunch and extra layers. Add the Pack Cover to keep your gear dry.';
 const replies = new Map([
   ['Where are my saved files?', 'Open the Files tab and tap Saved.'],
   ['Where are saved files?', 'Open Files and look under Saved.'],
@@ -16,6 +20,7 @@ const replies = new Map([
   ['Will my bottle fit the Daypack 18?', 'Yes. A 500 ml bottle fits in the Daypack 18 side pocket.'],
   ['When should I use the Pack Cover?', '- On your Trail Pack 24 in steady rain.\n- When your pack sits outside in the rain.'],
   ['What else should I bring for a day hike?', 'A 500 ml bottle and a light layer are useful additions.'],
+  [shopQuestion, shopFirstReply],
 ]);
 
 const upstream = await server(async (req, res) => {
@@ -26,8 +31,12 @@ const upstream = await server(async (req, res) => {
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
   const body = JSON.parse(Buffer.concat(chunks).toString());
-  const text = body.input.at(-1)?.content?.find((part) => part.type === 'input_text')?.text;
-  const answer = replies.get(text);
+  const prompt = (item) => item?.content?.find((part) => part.type === 'input_text')?.text;
+  const text = prompt(body.input.at(-1));
+  const previous = body.input.slice(-3, -1);
+  const answer = text === shopFollowUp
+    ? prompt(previous[0]) === shopQuestion && previous[1]?.content === shopFirstReply && shopSecondReply
+    : replies.get(text);
   if (!answer) {
     res.writeHead(422).end();
     return;
@@ -80,6 +89,6 @@ assert.equal(receipt.status, 200);
 assert.match(await new Response(receipt.stream).text(), /tap Saved/);
 await writeFile(output, JSON.stringify({
   origin, appKey, identity: await newIdentity(serverKey),
-  shop: { appKey: shop.appKey, identity: await newIdentity(shop.serverKey) },
+  shop: { appKey: shop.appKey, identity: await newIdentity(shop.serverKey), integrationIdentity: await newIdentity(shop.serverKey) },
 }), { flag: 'wx', mode: 0o600 });
 console.log('Workspace chat fixture ready');

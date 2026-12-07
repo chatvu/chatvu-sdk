@@ -40,7 +40,7 @@ In Xcode, choose **File → Add Package Dependencies**, enter `https://github.co
 With CocoaPods, add this line to your app target and run `pod install`.
 
 ```ruby
-pod 'ChatVu', :git => 'https://github.com/chatvu/chatvu-sdk.git', :tag => 'v0.1.1'
+pod 'ChatVu', :git => 'https://github.com/chatvu/chatvu-sdk.git', :tag => 'v0.2.0'
 ```
 
 ```swift

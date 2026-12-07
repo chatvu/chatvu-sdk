@@ -12,6 +12,7 @@
 		3BCE4BE5E67047FEF72FCB73 /* TopicsChat in Frameworks */ = {isa = PBXBuildFile; productRef = 00C9DE2388B53E6C22A651E1 /* TopicsChat */; };
 		46629DBF74FC39FF21B9A784 /* TopicsChat in Frameworks */ = {isa = PBXBuildFile; productRef = 28C468E7946848FB5CDE01F3 /* TopicsChat */; };
 		5D1AC79C7DCC16B96C1C618E /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 956132E622D8DC3D446E5A43 /* App.swift */; };
+		62558D7ABDED436A9CFCABF1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 62558D7ABDED436A9CFCABF2 /* Assets.xcassets */; };
 		8559C43F3A4844AD9B696CAF /* WorkspaceHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17395D78C9844D58433B972 /* WorkspaceHost.swift */; };
 		8559C43F3A4844AD9B696CB0 /* WorkspaceTabsDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17395D78C9844D58433B973 /* WorkspaceTabsDemo.swift */; };
 		98F20208510E15AACAB6572D /* ChatFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46819AC1D51B1CC2DD8201A7 /* ChatFlowTests.swift */; };
@@ -41,6 +42,7 @@
 		3ED0F8D23340F52E417109C5 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS14.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		40A2F90F265042E4C991FFF0 /* ChatFlowUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ChatFlowUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		46819AC1D51B1CC2DD8201A7 /* ChatFlowTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChatFlowTests.swift; sourceTree = "<group>"; };
+		62558D7ABDED436A9CFCABF2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4182E5B0A94841B78068B293 /* Demo-Simulator.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = "Demo-Simulator.entitlements"; sourceTree = "<group>"; };
 		68F75C5416D4ED1EFA93C829 /* Demo-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Demo-Info.plist"; sourceTree = "<group>"; };
 		834ABD39071C5E7E0FEE13EE /* ObjCDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ObjCDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -93,6 +95,7 @@
 			isa = PBXGroup;
 			children = (
 				956132E622D8DC3D446E5A43 /* App.swift */,
+				62558D7ABDED436A9CFCABF2 /* Assets.xcassets */,
 				A17395D78C9844D58433B972 /* WorkspaceHost.swift */,
 				A17395D78C9844D58433B973 /* WorkspaceTabsDemo.swift */,
 			);
@@ -267,6 +270,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				62558D7ABDED436A9CFCABF1 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -413,8 +417,6 @@
 		BE2FCECB70BA1F795FA884C5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;
@@ -537,8 +539,6 @@
 		F9A7DB8E4AA5543854B10146 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = NO;

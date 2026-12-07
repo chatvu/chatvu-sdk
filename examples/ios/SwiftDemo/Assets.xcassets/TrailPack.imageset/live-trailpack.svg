@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="160" viewBox="0 0 200 160" role="img" aria-labelledby="trailpack-title">
+  <title id="trailpack-title">Plum trail pack with sand webbing and a padded hip belt</title>
+  <defs>
+    <linearGradient id="trailpack-front" x1="63" y1="35" x2="130" y2="141" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ba93aa"/>
+      <stop offset=".46" stop-color="#a57591"/>
+      <stop offset="1" stop-color="#754f6d"/>
+    </linearGradient>
+    <linearGradient id="trailpack-side" x1="114" y1="32" x2="156" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#976c87"/>
+      <stop offset="1" stop-color="#573b54"/>
+    </linearGradient>
+    <linearGradient id="trailpack-lid" x1="65" y1="23" x2="126" y2="61" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c5a0b1"/>
+      <stop offset=".59" stop-color="#a77c96"/>
+      <stop offset="1" stop-color="#885e7c"/>
+    </linearGradient>
+    <linearGradient id="trailpack-pocket" x1="77" y1="62" x2="126" y2="135" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#af839f"/>
+      <stop offset="1" stop-color="#865d79"/>
+    </linearGradient>
+    <linearGradient id="trailpack-webbing" x1="68" y1="48" x2="126" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#efd6b5"/>
+      <stop offset="1" stop-color="#c49b77"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="103" cy="145" rx="61" ry="5" fill="#482b46" opacity=".14"/>
+  <path d="M65 45C52 43 47 52 47 68l2 46c1 10 5 18 10 22l10-2c-7-10-10-18-10-31l-1-34c0-10 3-14 8-15z" fill="#664661" stroke="#4f354c" stroke-width="1.55"/>
+  <path d="M129 43c16-5 26 6 28 22 3 21 0 51-8 66l-10 5-4-4c8-13 11-39 11-59 0-12-4-18-14-19z" fill="#64435e" stroke="#51354d" stroke-width="1.6"/>
+  <path d="M147 52c10 8 9 41 4 61" fill="none" stroke="#a87995" stroke-width="1.15" stroke-linecap="round"/>
+  <path d="M81 29c1-9 8-13 16-13 10-1 17 3 19 11" fill="none" stroke="#583b54" stroke-width="6" stroke-linecap="round"/>
+  <path d="M85 22c5-5 18-6 25-2" fill="none" stroke="#b48b9c" stroke-width="1.25" stroke-linecap="round"/>
+
+  <path d="M60 116c-8 0-14 4-21 11-2 2-1 7 3 8l16 6c5 1 10-2 13-7z" fill="#805976" stroke="#593c55" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M135 119c9-2 18 0 25 6l7 6c2 2 1 6-2 7l-14 4c-9 2-18-1-24-7z" fill="#865d79" stroke="#593c55" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M43 129c6 4 12 6 17 7m87-12c6 1 11 3 16 8m-21 5c7 1 13-1 21-4" fill="none" stroke="#c299af" stroke-width="1" stroke-dasharray="1.5 2" stroke-linecap="round" opacity=".68"/>
+  <path d="m43 129-5-3-5 4 5 4 5-1m122 0 6-2 1.5 5-6 2" fill="#ccaa8c" stroke="#6b4c62" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M106 27c27-1 43 10 46 34l5 50c2 14-3 25-18 29l-20 3-30-31z" fill="url(#trailpack-side)" stroke="#593d56" stroke-width="1.65" stroke-linejoin="round"/>
+  <path d="M130 37c11 5 17 14 18 26l5 45c2 13 0 23-10 28" fill="none" stroke="#c598ab" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+  <path d="M133 94c7 3 14 3 22 0l2 17c2 15-4 26-19 29l-11-6z" fill="#7b566e" stroke="#5a3e56" stroke-width="1.45"/>
+  <path d="M136 98c7 2 13 2 18 0m-16 5c3 10 3 20 1 29m7-28c2 8 2 16 0 21" fill="none" stroke="#be92a8" stroke-width="1" stroke-linecap="round" opacity=".72"/>
+  <path d="m133 71 20-6 .4 5-19 6z" fill="#d5aa89" stroke="#795769" stroke-width="1" stroke-linejoin="round"/>
+
+  <path d="M54 114l2-51c1-20 13-33 32-35l15-1c19 0 31 10 33 30l4 57c2 19-5 28-23 29l-42-1c-16-1-22-9-21-28z" fill="url(#trailpack-front)" stroke="#603f5a" stroke-width="1.75" stroke-linejoin="round"/>
+  <path d="M58 86l1-20c1-17 8-28 18-33m54 28 5 56c1 13-4 21-14 23" fill="none" stroke="#dfb9c8" stroke-width="1.05" stroke-linecap="round" opacity=".69"/>
+  <path d="M59 38c6-11 19-15 31-16l16-.5c15 0 27 5 33 16l2 10c1 4-1 6-5 7l-37 4c-15 2-30 2-40-3-4-2-5-4-4-9z" fill="url(#trailpack-lid)" stroke="#6d4a64" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M61 42c5-11 17-16 31-17l14-.5c11 0 21 3 27 8" fill="none" stroke="#e4bfcd" stroke-width="1.25" stroke-linecap="round" opacity=".85"/>
+  <path d="M60 49c17 6 46 7 75 0" fill="none" stroke="#805b77" stroke-width="1.35" stroke-linecap="round"/>
+  <path d="M61 51c18 6 44 6 74 0" fill="none" stroke="#d9b2c2" stroke-width="1" stroke-dasharray="1.4 2" stroke-linecap="round" opacity=".75"/>
+
+  <path d="M69 68c11 3 35 3 53-1l4 43c1 14-6 23-18 24l-24-1c-14-1-19-9-19-22z" fill="url(#trailpack-pocket)" stroke="#74516d" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M72 72c12 3 32 2 47-1l3 39c1 11-5 20-15 21l-23-1c-10-1-16-8-16-18z" fill="none" stroke="#d7adc3" stroke-width="1" stroke-dasharray="1.6 2.4" opacity=".7"/>
+  <path d="m84 77 22 11-22 14 24 12-23 9m22-47L84 88l23 13-22 13 22 9" fill="none" stroke="#593d56" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" opacity=".57"/>
+  <path d="m84 76 22 11-22 14 24 12-23 9m22-47L84 87l23 13-22 13 22 9" fill="none" stroke="#d2b292" stroke-width="1.42" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M95 111v7" fill="none" stroke="#5d4159" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="m68 53 5 1-2 38-5-1zm51 1 5-.6 3.4 36.2-5.3 1z" fill="url(#trailpack-webbing)" stroke="#8d6775" stroke-width="1" stroke-linejoin="round"/>
+  <path d="m66 65 7 .3-.6 8.5-7-.4zm53.7-.5 7-.6.7 8.4-7 .6z" fill="#65475d" stroke="#51364a" stroke-width="1" stroke-linejoin="round"/>
+  <path d="m67.6 69.5 3.3 .2m50.7-.7 3.3-.3" fill="none" stroke="#d9b69a" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M57 124c3 11 9 15 19 16l39 1c10 0 17-3 20-10" fill="none" stroke="#68485f" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+</svg>

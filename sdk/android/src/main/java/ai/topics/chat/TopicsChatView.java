@@ -20,6 +20,7 @@ import android.webkit.PermissionRequest;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
@@ -48,7 +49,6 @@ public class TopicsChatView extends LinearLayout {
         ACTIONS.put("photos", "Photo");
         ACTIONS.put("documents", "Document");
         ACTIONS.put("voice", "Voice note");
-        ACTIONS.put("realtime", "Live voice");
         ACTIONS.put("screen", "Screen snapshot");
         ACTIONS.put("video", "Video frames");
         ACTIONS.put("reasoning", "Reasoning");
@@ -66,6 +66,7 @@ public class TopicsChatView extends LinearLayout {
     private final Button close;
     private final Button create;
     private final Button more;
+    private final ImageButton realtime;
     private final Button send;
     private final LinearLayout composer;
     private final EditText input;
@@ -95,6 +96,7 @@ public class TopicsChatView extends LinearLayout {
     private boolean started;
     private boolean ready;
     private boolean inChat;
+    private boolean realtimeActive;
     private boolean busy;
     private boolean attached;
     private boolean disposed;
@@ -156,6 +158,13 @@ public class TopicsChatView extends LinearLayout {
         more = icon("+", "Chat tools", R.id.topics_chat_more);
         more.setOnClickListener(v -> showTools());
         composer.addView(more, square(46));
+
+        realtime = new ImageButton(context);
+        realtime.setPadding(0, 0, 0, 0);
+        realtime.setContentDescription("Real-time");
+        realtime.setImageResource(R.drawable.topics_chat_realtime);
+        realtime.setOnClickListener(v -> startRealtime());
+        composer.addView(realtime, square(46));
 
         input = new EditText(context);
         input.setId(R.id.topics_chat_input);
@@ -317,12 +326,20 @@ public class TopicsChatView extends LinearLayout {
     /** Returns true when the current conversation was closed and the list is shown. */
     public boolean goBack() {
         if (!inChat) return false;
-        InputMethodManager keyboard = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (keyboard != null) keyboard.hideSoftInputFromWindow(input.getWindowToken(), 0);
-        input.clearFocus();
+        if (realtimeActive) {
+            call("endRealtime", "");
+            return true;
+        }
+        hideKeyboard();
         input.setText("");
         call("back", "");
         return true;
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager keyboard = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(input.getWindowToken(), 0);
+        input.clearFocus();
     }
 
     private void receive(JSONObject message) {
@@ -392,6 +409,10 @@ public class TopicsChatView extends LinearLayout {
             currentConversationId = null;
         }
         inChat = nextChat;
+        boolean nextRealtime = inChat && state.optJSONObject("realtime") != null;
+        if (nextRealtime && !realtimeActive) hideKeyboard();
+        if (realtimeActive && !nextRealtime) cancelMicrophoneRequest();
+        realtimeActive = nextRealtime;
         ready = true;
         busy = state.optBoolean("busy");
         attached = state.optBoolean("hasAttachment");
@@ -416,9 +437,12 @@ public class TopicsChatView extends LinearLayout {
         back.setVisibility(inChat ? VISIBLE : GONE);
         close.setVisibility(!inChat && onClose != null ? VISIBLE : GONE);
         create.setVisibility(!inChat && started ? VISIBLE : GONE);
-        composer.setVisibility(inChat ? VISIBLE : GONE);
+        composer.setVisibility(inChat && !realtimeActive ? VISIBLE : GONE);
         more.setVisibility(hasTools() ? VISIBLE : GONE);
         more.setEnabled(!busy);
+        realtime.setVisibility(features.optBoolean("realtime") ? VISIBLE : GONE);
+        realtime.setEnabled(!busy);
+        realtime.setAlpha(realtime.isEnabled() ? 1f : .45f);
         send.setEnabled(!busy && (attached || !input.getText().toString().trim().isEmpty()));
         send.setAlpha(send.isEnabled() ? 1f : .45f);
     }
@@ -438,22 +462,23 @@ public class TopicsChatView extends LinearLayout {
             if (!isAvailable(action.getKey())) continue;
             tools.getMenu().add(action.getValue()).setOnMenuItemClickListener(item -> {
                 if (!isAvailable(action.getKey())) return true;
-                switch (action.getKey()) {
-                    case "realtime":
-                        audioUntil = SystemClock.elapsedRealtime() + 30_000;
-                        break;
-                    case "reasoning":
-                        break;
-                    default:
-                        pickUntil = SystemClock.elapsedRealtime() + 15_000;
-                        pendingPick = action.getKey();
-                        break;
+                if (!"reasoning".equals(action.getKey())) {
+                    pickUntil = SystemClock.elapsedRealtime() + 15_000;
+                    pendingPick = action.getKey();
                 }
                 call("action", JSONObject.quote(action.getKey()));
                 return true;
             });
         }
         if (tools.getMenu().size() > 0) tools.show();
+    }
+
+    private void startRealtime() {
+        if (realtimeActive || !isAvailable("realtime")) return;
+        hideKeyboard();
+        error.setVisibility(GONE);
+        audioUntil = SystemClock.elapsedRealtime() + 30_000;
+        call("action", JSONObject.quote("realtime"));
     }
 
     private void allowMicrophone(PermissionRequest request) {
@@ -505,11 +530,15 @@ public class TopicsChatView extends LinearLayout {
         if (page != null) page.call(function, argument);
     }
 
-    private void resetPage() {
+    private void cancelMicrophoneRequest() {
         if (pendingMicrophone != null) pendingMicrophone.deny();
         pendingMicrophone = null;
-        pendingPick = null;
         audioUntil = 0;
+    }
+
+    private void resetPage() {
+        cancelMicrophoneRequest();
+        pendingPick = null;
         pickUntil = 0;
         started = false;
         ready = false;
@@ -518,6 +547,7 @@ public class TopicsChatView extends LinearLayout {
         attached = false;
         busy = false;
         inChat = false;
+        realtimeActive = false;
         features = new JSONObject();
         assets.reset();
         input.setText("");
@@ -561,6 +591,8 @@ public class TopicsChatView extends LinearLayout {
         styleIcon(back, wash, accent);
         styleIcon(close, wash, accent);
         styleIcon(more, PAPER, accent);
+        realtime.setColorFilter(accent);
+        realtime.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22426653), rounded(PAPER, 24, 0), null));
         styleIcon(create, highlight, INK);
         styleIcon(send, accent, Color.WHITE);
     }

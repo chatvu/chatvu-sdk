@@ -41,6 +41,7 @@ public class TopicsChatViewController: UIViewController {
     private var hasAttachment = false
     private var thinking = false
     private var live = false
+    private var realtimeState: ChatRealtimeState?
     private var recording = false
     private var ready = false
     private var themeName = "mint"
@@ -67,6 +68,8 @@ public class TopicsChatViewController: UIViewController {
     private let field = UITextView()
     private let placeholder = UILabel()
     private let plus = UIButton(type: .system)
+    private let realtime = UIButton(type: .system)
+    private let realtimeDock = ChatRealtimeDock()
     private let microphone = UIButton(type: .system)
     private let discardVoice = UIButton(type: .system)
     private let send = UIButton(type: .system)
@@ -80,6 +83,7 @@ public class TopicsChatViewController: UIViewController {
     private let retryButton = UIButton(type: .system)
     private var fieldHeight: NSLayoutConstraint!
     private var composerHeight: NSLayoutConstraint!
+    private var realtimeDockHeight: NSLayoutConstraint!
     private var noticeHeight: NSLayoutConstraint!
     private let headerTopClearance: CGFloat = 12
 
@@ -175,6 +179,8 @@ public class TopicsChatViewController: UIViewController {
         if isBeingDismissed || isMovingFromParent {
             capture?.cancelRecording()
             bridge("disconnect")
+        } else if realtimeState != nil {
+            bridge("endRealtime")
         }
     }
 
@@ -239,6 +245,12 @@ public class TopicsChatViewController: UIViewController {
         plus.accessibilityIdentifier = "topics.more"
         plus.accessibilityLabel = "Chat options"
         plus.showsMenuAsPrimaryAction = true
+        realtime.accessibilityIdentifier = "topics.realtime"
+        realtime.accessibilityLabel = "Real-time"
+        realtime.addTarget(self, action: #selector(startRealtime), for: .touchUpInside)
+        realtimeDock.onVoice = { [weak self] voice in self?.bridge("setRealtimeVoice", voice) }
+        realtimeDock.onMute = { [weak self] in self?.bridge("toggleRealtimeMute") }
+        realtimeDock.onEnd = { [weak self] in self?.bridge("endRealtime") }
         microphone.accessibilityIdentifier = "topics.microphone"
         microphone.accessibilityLabel = "Record voice message"
         microphone.addTarget(self, action: #selector(recordVoice), for: .touchUpInside)
@@ -262,7 +274,7 @@ public class TopicsChatViewController: UIViewController {
         recordingIndicator.addArrangedSubview(recordingGlyph)
         recordingIndicator.addArrangedSubview(recordingElapsed)
 
-        let controls = UIStackView(arrangedSubviews: [plus, discardVoice, composerBar, microphone, send])
+        let controls = UIStackView(arrangedSubviews: [plus, realtime, discardVoice, composerBar, microphone, send])
         controls.alignment = .bottom
         controls.spacing = 8
         prepare(controls, field, placeholder, recordingIndicator)
@@ -272,10 +284,11 @@ public class TopicsChatViewController: UIViewController {
         composer.addSubview(controls)
         fieldHeight = field.heightAnchor.constraint(equalToConstant: 48)
         composerHeight = composer.heightAnchor.constraint(equalToConstant: 0)
+        realtimeDockHeight = realtimeDock.heightAnchor.constraint(equalToConstant: 0)
         let occupied = controls.bottomAnchor.constraint(equalTo: composer.bottomAnchor, constant: -8)
         occupied.priority = .defaultHigh
         // The stack can collapse the supplemental buttons as the composer changes state.
-        for button in [plus, discardVoice, microphone] {
+        for button in [plus, realtime, discardVoice, microphone, send] {
             let width = button.widthAnchor.constraint(equalToConstant: 48)
             width.priority = .defaultHigh
             width.isActive = true
@@ -289,7 +302,6 @@ public class TopicsChatViewController: UIViewController {
             field.trailingAnchor.constraint(equalTo: composerBar.contentView.trailingAnchor, constant: -10),
             field.topAnchor.constraint(equalTo: composerBar.contentView.topAnchor),
             field.bottomAnchor.constraint(equalTo: composerBar.contentView.bottomAnchor),
-            send.widthAnchor.constraint(equalToConstant: 48), send.heightAnchor.constraint(equalToConstant: 48),
             recordingIndicator.centerXAnchor.constraint(equalTo: composerBar.contentView.centerXAnchor),
             recordingIndicator.centerYAnchor.constraint(equalTo: composerBar.contentView.centerYAnchor),
             recordingIndicator.leadingAnchor.constraint(greaterThanOrEqualTo: composerBar.contentView.leadingAnchor, constant: 8),
@@ -319,8 +331,8 @@ public class TopicsChatViewController: UIViewController {
         retryButton.addTarget(self, action: #selector(reloadChat), for: .touchUpInside)
         [spinner, errorLabel, retryButton].forEach(overlay.addArrangedSubview)
 
-        prepare(header, topRule, web, bottomRule, composer, overlay, notice)
-        [header, topRule, web!, bottomRule, composer, overlay, notice].forEach(view.addSubview)
+        prepare(header, topRule, web, bottomRule, composer, realtimeDock, overlay, notice)
+        [header, topRule, web!, bottomRule, composer, realtimeDock, overlay, notice].forEach(view.addSubview)
         let safe = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             header.topAnchor.constraint(equalTo: safe.topAnchor, constant: headerTopClearance),
@@ -344,7 +356,10 @@ public class TopicsChatViewController: UIViewController {
             bottomRule.heightAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale),
             composer.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
             composer.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
-            composer.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            composer.bottomAnchor.constraint(equalTo: realtimeDock.topAnchor),
+            realtimeDock.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            realtimeDock.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            realtimeDock.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
             overlay.centerXAnchor.constraint(equalTo: web.centerXAnchor),
             overlay.centerYAnchor.constraint(equalTo: web.centerYAnchor),
             overlay.widthAnchor.constraint(lessThanOrEqualTo: web.widthAnchor, multiplier: 0.82),
@@ -363,6 +378,7 @@ public class TopicsChatViewController: UIViewController {
             leftButton.configuration = chatButton(.glass(), symbol: "xmark")
             newButton.configuration = chatButton(.glass(), symbol: "square.and.pencil")
             plus.configuration = chatButton(.glass(), symbol: "plus")
+            realtime.configuration = chatButton(.glass(), symbol: "waveform")
             microphone.configuration = chatButton(.glass(), symbol: "mic")
             discardVoice.configuration = chatButton(.glass(), symbol: "xmark")
             send.configuration = chatButton(.prominentGlass(), symbol: "arrow.up")
@@ -377,7 +393,7 @@ public class TopicsChatViewController: UIViewController {
 #endif
         composerBar.layer.cornerRadius = 24
         composerBar.layer.borderWidth = 1
-        for (button, symbol) in [(plus, "plus"), (microphone, "mic"), (discardVoice, "xmark")] {
+        for (button, symbol) in [(plus, "plus"), (realtime, "waveform"), (microphone, "mic"), (discardVoice, "xmark")] {
             button.layer.cornerRadius = 24
             button.setImage(UIImage(systemName: symbol), for: .normal)
         }
@@ -400,7 +416,7 @@ public class TopicsChatViewController: UIViewController {
         if !usesLiquidGlass {
             composerBar.backgroundColor = .white
             composerBar.layer.borderColor = palette.line.cgColor
-            [plus, microphone, discardVoice].forEach { $0.backgroundColor = palette.fill }
+            [plus, realtime, microphone, discardVoice].forEach { $0.backgroundColor = palette.fill }
             send.tintColor = .white
         }
         topRule.backgroundColor = palette.line
@@ -417,6 +433,8 @@ public class TopicsChatViewController: UIViewController {
         leftButton.tintColor = palette.accent
         newButton.tintColor = palette.accent
         plus.tintColor = palette.accent
+        realtime.tintColor = palette.accent
+        realtimeDock.apply(palette)
         microphone.tintColor = palette.accent
         discardVoice.tintColor = palette.accent
         recordingGlyph.tintColor = .systemRed
@@ -440,10 +458,13 @@ public class TopicsChatViewController: UIViewController {
         leftButton.accessibilityLabel = isChat ? "Conversations" : "Close chat"
         newButton.isEnabled = ready && !busy
         newButton.isHidden = isChat
-        composer.isHidden = !isChat
-        composer.accessibilityElementsHidden = !isChat
+        let showsComposer = isChat && realtimeState == nil
+        composer.isHidden = !showsComposer
+        composer.accessibilityElementsHidden = !showsComposer
         bottomRule.isHidden = !isChat || usesLiquidGlass
-        composerHeight.isActive = !isChat
+        composerHeight.isActive = !showsComposer
+        realtimeDockHeight.isActive = realtimeState == nil
+        realtimeDock.configure(realtimeState)
         updateMenu()
         updateField()
     }
@@ -464,14 +485,19 @@ public class TopicsChatViewController: UIViewController {
     private func updateField() {
         placeholder.isHidden = !field.text.isEmpty
         let eligible = !field.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || hasAttachment
-        send.isEnabled = ready && !busy && (eligible || recording)
+        let canCompose = ready && !busy && realtimeState == nil
+        let showsRealtime = features["realtime"] == true && !recording
+        send.isEnabled = canCompose && (eligible || recording)
+        send.isHidden = showsRealtime && !eligible
         send.accessibilityLabel = recording ? "Send voice message" : "Send message"
         if !usesLiquidGlass {
             send.backgroundColor = send.isEnabled ? palette.accent : palette.secondary
             send.alpha = send.isEnabled ? 1 : 0.56
         }
-        plus.isEnabled = ready && !busy
+        plus.isEnabled = canCompose
         plus.isHidden = recording || plus.menu == nil
+        realtime.isEnabled = canCompose && !live
+        realtime.isHidden = !showsRealtime
         microphone.isEnabled = canRecordVoice
         microphone.isHidden = recording || features["voice"] != true
         discardVoice.isHidden = !recording
@@ -507,6 +533,8 @@ public class TopicsChatViewController: UIViewController {
         ready = false
         waitingForIdentity = false
         busy = true
+        live = false
+        realtimeState = nil
         web.alpha = 0
         overlay.isHidden = false
         spinner.isHidden = false
@@ -532,7 +560,7 @@ public class TopicsChatViewController: UIViewController {
             started = true
             var configuration: [String: Any] = [
                 "appKey": appKey, "platform": platform, "installationKey": installation, "native": true,
-                "destination": destination, "requiresIdentity": requiresIdentity,
+                "destination": destination, "requiresIdentity": requiresIdentity, "nativeRealtime": true,
             ]
             configuration.merge(preferences) { _, preference in preference }
             if let identity {
@@ -632,6 +660,9 @@ public class TopicsChatViewController: UIViewController {
         thinking = state["thinking"] as? Bool ?? false
         live = state["live"] as? Bool ?? false
         features = state["features"] as? [String: Bool] ?? [:]
+        let wasRealtime = realtimeState != nil
+        realtimeState = nextScreen == "chat" ? ChatRealtimeState(payload: state["realtime"]) : nil
+        if !wasRealtime && realtimeState != nil { view.endEditing(true) }
         if !canRecordVoice && recording { capture?.cancelRecording() }
         titleLabel.text = nextScreen == "list" ? "Conversations" : (state["title"] as? String ?? "New chat")
         let name = state["name"] as? String ?? ""
@@ -647,6 +678,9 @@ public class TopicsChatViewController: UIViewController {
             applyPalette()
         } else {
             updateControls()
+        }
+        if view.window != nil, nextScreen == "chat", wasRealtime != (realtimeState != nil) {
+            UIAccessibility.post(notification: .layoutChanged, argument: wasRealtime ? realtime : realtimeDock.status)
         }
         if let target = queuedDestination {
             queuedDestination = nil
@@ -694,6 +728,11 @@ public class TopicsChatViewController: UIViewController {
     }
 
     @objc private func recordVoice() { capture?.startRecording() }
+
+    @objc private func startRealtime() {
+        guard realtime.isEnabled, !realtime.isHidden, screen == "chat" else { return }
+        bridge("action", "realtime")
+    }
 
     @objc private func cancelVoiceRecording() { capture?.cancelRecording() }
 
@@ -805,6 +844,12 @@ extension TopicsChatViewController: WKNavigationDelegate, WKUIDelegate {
     }
 
     public func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        if live {
+            live = false
+            ready = false
+            realtimeState = nil
+            updateControls()
+        }
         reportLoadingError("Chat paused. Reconnect to continue.")
     }
 

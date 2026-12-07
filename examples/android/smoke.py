@@ -71,11 +71,11 @@ def run():
     device = Device(args.adb, args.device)
     device.open(args.base_url, key)
     device.tap(device.wait("New conversation", "content-desc"))
+    assert not any(node.get("content-desc") == "Real-time" for node in device.dump()), "Sandbox unexpectedly shows Real-time"
     device.tap(device.wait("Chat tools", "content-desc"))
     labels = {node.get("text") for node in device.dump()}
     expected = {"Photo", "Document", "Voice note", "Screen snapshot", "Video frames", "Reasoning"}
     assert expected <= labels, f"Missing enabled Android tools: {expected - labels}"
-    assert "Live voice" not in labels, "The sandbox unexpectedly shows live voice"
     device.tap(device.wait("Reasoning"))
     device.tap(device.wait("ai.topics.chat.demo:id/topics_chat_input", "resource-id"))
     device.shell("input", "text", QUESTION.replace(" ", "%s"))

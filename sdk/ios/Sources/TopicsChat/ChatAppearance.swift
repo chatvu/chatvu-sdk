@@ -46,7 +46,6 @@ struct ChatAction {
     static let all: [Self] = [
         .init(id: "photos", label: "Photo library", symbol: "photo"),
         .init(id: "documents", label: "Document", symbol: "doc"),
-        .init(id: "realtime", label: "Live voice", symbol: "waveform.circle"),
         .init(id: "screen", label: "Screen snapshot", symbol: "rectangle.dashed"),
         .init(id: "video", label: "Video frames", symbol: "video"),
         .init(id: "reasoning", label: "Reasoning", symbol: "sparkle.magnifyingglass"),

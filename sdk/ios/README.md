@@ -4,12 +4,12 @@ The same UIKit view controller is available from Swift and Objective-C on iOS 16
 
 ## Install
 
-In Xcode, choose **File → Add Package Dependencies**, enter `https://github.com/chatvu/sdk.git`, choose **Up to Next Minor Version** from `0.1.0`, and add the `TopicsChat` product to your target. To integrate from a source checkout, use this directory as a local Swift package.
+In Xcode, choose **File → Add Package Dependencies**, enter `https://github.com/chatvu/chatvu-sdk.git`, choose **Up to Next Minor Version** from `0.2.0`, and add the `TopicsChat` product to your target. To integrate from a source checkout, use this directory as a local Swift package.
 
 For CocoaPods, set the app's deployment target and Podfile platform to iOS 16.0 or later. Add `ChatVu` to your app target in the Podfile, run `pod install`, and open the generated workspace.
 
 ```ruby
-pod 'ChatVu', :git => 'https://github.com/chatvu/sdk.git', :tag => 'v0.1.0'
+pod 'ChatVu', :git => 'https://github.com/chatvu/chatvu-sdk.git', :tag => 'v0.2.0'
 ```
 
 Both install methods expose the `TopicsChat` module.
@@ -60,6 +60,6 @@ Open [TopicsChatDemos.xcodeproj](../../examples/ios/TopicsChatDemos.xcodeproj) a
 
 ## Upgrade
 
-Review the [release notes](https://github.com/chatvu/sdk/releases) before updating. For Swift Package Manager, use **File → Packages → Update to Latest Package Versions** in Xcode. For CocoaPods, change the tag in your Podfile and run `pod update ChatVu`. Rebuild the app after the update.
+Review the [release notes](https://github.com/chatvu/chatvu-sdk/releases) before updating. For Swift Package Manager, use **File → Packages → Update to Latest Package Versions** in Xcode. For CocoaPods, change the tag in your Podfile and run `pod update ChatVu`. Rebuild the app after the update.
 
 The [SDK Evaluation License](https://chatvu.dev/legal/sdk-license) covers testing the package in your own app.

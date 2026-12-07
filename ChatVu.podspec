@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name = 'ChatVu'
   s.module_name = 'TopicsChat'
-  s.version = '0.1.1'
+  s.version = '0.2.0'
   s.summary = 'ChatVu AI chat with a native composer for iOS.'
   s.homepage = 'https://chatvu.dev'
   s.documentation_url = 'https://chatvu.dev/docs/sdk/swift'

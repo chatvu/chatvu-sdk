@@ -1,6 +1,6 @@
 {
   "name": "@chatvu/react-native",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Embeddable AI chat SDK for React Native with native iOS and Android controls, streaming replies, Markdown and chat history for shopping apps and customer support.",
   "keywords": [
     "ai-chat",
