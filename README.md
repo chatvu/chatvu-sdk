@@ -11,6 +11,7 @@
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
   <a href="#use-cases-for-in-app-ai-chat">Use cases</a> ·
+  <a href="docs/faq.md">FAQ</a> ·
   <a href="https://chatvu.dev/docs">Documentation</a> ·
   <a href="docs/screenshots.md">Screenshots</a> ·
   <a href="https://github.com/chatvu/chatvu-sdk/releases">Releases</a>
