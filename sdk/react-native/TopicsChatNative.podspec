@@ -10,7 +10,7 @@ Pod::Spec.new do |s|
   s.license = { :type => 'Proprietary', :file => 'LICENSE' }
   s.author = 'ChatVu'
   s.source = {
-    :http => "https://github.com/chatvu/sdk/releases/download/v#{s.version}/chatvu-react-native-#{s.version}.tgz",
+    :http => "https://github.com/chatvu/chatvu-sdk/releases/download/v#{s.version}/chatvu-react-native-#{s.version}.tgz",
     :flatten => true
   }
   s.ios.deployment_target = '16.0'

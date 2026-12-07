@@ -1,16 +1,29 @@
 {
   "name": "@chatvu/react-native",
-  "version": "0.1.0",
-  "description": "ChatVu AI chat with native controls for React Native",
+  "version": "0.1.1",
+  "description": "Embeddable AI chat SDK for React Native with native iOS and Android controls, streaming replies, Markdown and chat history for shopping apps and customer support.",
+  "keywords": [
+    "ai-chat",
+    "chat-sdk",
+    "embedded-chat",
+    "react-native",
+    "ios",
+    "android",
+    "streaming",
+    "markdown",
+    "customer-support",
+    "mobile-commerce",
+    "shopify-mobile-storefront"
+  ],
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://chatvu.dev/docs/sdk/react-native",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chatvu/sdk.git",
+    "url": "git+https://github.com/chatvu/chatvu-sdk.git",
     "directory": "sdk/react-native"
   },
   "bugs": {
-    "url": "https://github.com/chatvu/sdk/issues"
+    "url": "https://github.com/chatvu/chatvu-sdk/issues"
   },
   "publishConfig": {
     "access": "public"
